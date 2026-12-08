@@ -226,6 +226,26 @@ if (!englishHeader.includes('href="/bemama-app/"')) {
   throw new Error('Global navigation must link to the relocated app landing page.');
 }
 
+// Measure homepage app intent with fixed, non-identifying placement labels.
+for (const language of languages) {
+  const prefix = language.code === 'en' ? '' : language.code + '/';
+  const home = await readFile(path.join(dist, prefix, 'index.html'), 'utf8');
+  const appHref = '/' + prefix + 'bemama-app/';
+  const trackedLinks = [...home.matchAll(/<a\b[^>]*\bdata-umami-event="app_cta_clicked"[^>]*>/g)].map(match => match[0]);
+  const placements = ['header_desktop', 'header_mobile', 'homepage_promo'];
+  if (trackedLinks.length !== placements.length || placements.some(placement => {
+    return trackedLinks.filter(link => link.includes('href="' + appHref + '"') &&
+      link.includes('data-umami-event-placement="' + placement + '"') &&
+      [...link.matchAll(/\sdata-umami-event-[\w-]+=/g)].length === 1).length !== 1;
+  })) {
+    throw new Error('Invalid homepage app CTA tracking for ' + language.code);
+  }
+  const appPage = await readFile(path.join(dist, prefix, 'bemama-app', 'index.html'), 'utf8');
+  if (appPage.includes('data-umami-event="app_cta_clicked"')) {
+    throw new Error('Homepage-only app CTA event leaked to app landing page for ' + language.code);
+  }
+}
+
 const englishFooter = englishHomepage.match(/<footer class="site-footer".*?<\/footer>/s)?.[0] ?? '';
 if (!englishFooter.includes('class="footer-main"') || !englishFooter.includes('class="footer-bottom"')) {
   throw new Error('Homepage footer is missing its structured navigation or legal section.');
