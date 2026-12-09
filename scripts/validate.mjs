@@ -179,6 +179,12 @@ if (!toolHtml.includes('/assets/care-tools.js')) {
 
 for (const file of htmlFiles) {
   const html = await readFile(file, 'utf8');
+  // Every generated page that loads Umami must exclude query strings and fragments.
+  for (const [tracker] of html.matchAll(/<script\b[^>]*\bsrc="\/_stats\/s\.js"[^>]*>/g)) {
+    if (!/\bdata-exclude-search="true"/.test(tracker) || !/\bdata-exclude-hash="true"/.test(tracker)) {
+      throw new Error(`Umami URL privacy settings missing in ${file}`);
+    }
+  }
   if (/href="\/(?:[a-z]{2}\/)?explore\/\?[^"#]*(?:area|step)=/i.test(html)) {
     throw new Error(`Crawlable product-tour state found in ${file}; use a URL fragment instead.`);
   }
