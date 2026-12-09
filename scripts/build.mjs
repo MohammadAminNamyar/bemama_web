@@ -339,13 +339,14 @@ const homeTourResponsive = {
 
 // Self-hosted, cookieless analytics (Umami). Served first-party from
 // /_stats/ so blocklists do not treat it as a third-party tracker. It sets no
-// cookies and stores no personal data, which is why the site needs no consent
-// banner - keep it that way: do not add identifying data to these events.
+// cookies by default. Exclude URL queries and fragments from tracker payloads;
+// do not add identifying data to events. Cookieless tracking alone does not
+// determine privacy or consent obligations.
 const analyticsWebsiteId = '0ab934ef-a442-468e-9bdc-c41e6af2189a';
 
 function renderAnalytics() {
   if (!analyticsWebsiteId) return '';
-  return `<script defer src="/_stats/s.js" data-website-id="${analyticsWebsiteId}" data-host-url="https://bemamas.com/_stats"></script>`;
+  return `<script defer src="/_stats/s.js" data-website-id="${analyticsWebsiteId}" data-host-url="https://bemamas.com/_stats" data-exclude-search="true" data-exclude-hash="true"></script>`;
 }
 
 const badgeSmallLabels = {
